@@ -198,7 +198,7 @@ const boxOf = f => { const l = f.k === 'snd' ? L.sfx : L.fx; return { y: l.y + (
 const even2 = v => Math.max(2, Math.round(v / 2) * 2);
 function fitStage() {
   const big = wide(), D = Math.min(3, devicePixelRatio || 1);
-  const sg = $('#stage'); if (!big) { const cs = getComputedStyle($('#app')), room = $('#app').clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - 224 - 206; sg.style.height = Math.round(clamp(sg.clientWidth / P.asp, 120, Math.max(130, room))) + 'px'; } else sg.style.height = '';
+  const sg = $('#stage'), flat = matchMedia('(max-height:559px) and (min-aspect-ratio:5/4) and (max-width:999px)').matches; if (!big && !flat) { const cs = getComputedStyle($('#app')), room = $('#app').clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - 224 - 206; sg.style.height = Math.round(clamp(sg.clientWidth / P.asp, 120, Math.max(130, room))) + 'px'; } else sg.style.height = '';
   const sb = sg.getBoundingClientRect(), w = Math.min(sb.width, sb.height * P.asp), k = Math.min(2, D, 1440 / Math.max(w, w / P.asp)), px = even2(w * k / 2) * 2, py = even2(px / P.asp); if (view && (view.canvas.width !== px || view.canvas.height !== py)) { view.canvas.width = px; view.canvas.height = py; } $('#view').style.width = Math.round(w) + 'px'; $('#view').style.height = Math.round(w / P.asp) + 'px'; $('#view').style.aspectRatio = P.asp;
 }
 function size() {
