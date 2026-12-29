@@ -30,7 +30,7 @@ srv=http.server.ThreadingHTTPServer(('127.0.0.1',8140),H);threading.Thread(targe
 home='/tmp/wkhome2';shutil.rmtree(home,ignore_errors=True);os.makedirs(home)
 env=dict(os.environ,HOME=home,XDG_DATA_HOME=home+'/d',XDG_CACHE_HOME=home+'/c',DISPLAY=':81',WEBKIT_DISABLE_SANDBOX_THIS_IS_DANGEROUS='1',LIBGL_ALWAYS_SOFTWARE='1',GDK_BACKEND='x11',no_proxy='127.0.0.1,localhost');[env.pop(k,None) for k in('http_proxy','https_proxy','HTTP_PROXY','HTTPS_PROXY')]
 x=subprocess.Popen(['Xvfb',':81','-screen','0','900x900x24'],stdout=-3,stderr=-3);time.sleep(1)
-for q,end,lim in(('','saved',480),('?t2=1','offline',70)):
+for q,end,lim in(('','saved',470),('?t2=1','offline',70)):
     b=subprocess.Popen(['/usr/lib/x86_64-linux-gnu/webkit2gtk-4.1/MiniBrowser','--features=+FileSystem,+AccessHandle,+FileSystemWritableStream,+StorageAPI,+StorageAPIEstimate','http://localhost:8140/fqstcuts/'+q],env=env,stdout=-3,stderr=-3)
     for _ in range(lim*2):
         time.sleep(.5)
