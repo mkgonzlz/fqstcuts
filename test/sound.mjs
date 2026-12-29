@@ -1,0 +1,23 @@
+// The phone's sound engine misbehaving in every way iPhones are known to: the picture must keep playing and the sound must come back when it can.
+import {b,phone,open,done} from './lib.mjs';let bad=0;const ok=(n,v,x='')=>{console.log((v?'ok   ':'BAD  ')+n,x);if(!v)bad++};
+const FAKE=()=>{const C=Object.getOwnPropertyDescriptor(BaseAudioContext.prototype,'currentTime').get,S=Object.getOwnPropertyDescriptor(BaseAudioContext.prototype,'state').get,R=AudioContext.prototype.resume,U=AudioContext.prototype.suspend;const F=window.__fk={made:0,mode:'',cur:null};
+const A=window.AudioContext;window.AudioContext=class extends A{constructor(...a){super(...a);F.made++;F.cur=this;if(F.mode==='all')this.__f=0.01}};
+Object.defineProperty(BaseAudioContext.prototype,'currentTime',{get(){const v=C.call(this);if(this.__f!=null)return this.__f;return this.__x?this.__b+(v-this.__b)*2:v}});Object.defineProperty(BaseAudioContext.prototype,'state',{get(){return this.__s||S.call(this)}});
+A.prototype.suspend=function(){return U.call(this).then(()=>{if(F.mode==='stuck'){this.__f=null}})};A.prototype.resume=function(){if(this.__s)return new Promise(()=>{});return R.call(this)};
+F.freeze=()=>{const c=F.cur;c.__f=C.call(c)};F.fast=()=>{const c=F.cur;c.__b=C.call(c);c.__x=1};F.hang=()=>{F.cur.__s='interrupted';F.freeze()}};
+const c=await phone();await c.addInitScript(FAKE);const p=await open(c);await p.setInputFiles('#fclip',['hammer','bag','spar'].map(n=>'/home/claude/clips2/'+n+'.mp4'));await p.waitForFunction(()=>__t.P.clips.length>=3,null,{timeout:40000});await p.waitForTimeout(1500);
+const run=async(name,{from=3,before,during,want=1,made,lo=.93,hi=1.09})=>{await p.evaluate(([f])=>{__t.T=f},[from]);if(before)await p.evaluate(before);const m0=await p.evaluate(()=>__fk.made);await p.evaluate(()=>{window.__tk=[];const L=()=>{__tk.push([performance.now(),__t.T,document.querySelector('#tc').textContent]);window.__lr=requestAnimationFrame(L)};L()});
+await p.click('#play');await p.waitForFunction(()=>__t.playing,null,{timeout:4000}).catch(()=>{});const wait=await p.evaluate(()=>Math.round(performance.now()-__tk[0][0]));if(during){await p.waitForTimeout(900);await p.evaluate(during)}await p.waitForTimeout(2600);
+const r=await p.evaluate(()=>{cancelAnimationFrame(__lr);const l=__tk.filter(x=>x[1]!==__tk[0][1]),a=l[0]||[0,0],z=l.at(-1)||[0,0];let back=0,stall=0,lt=a[0];for(let i=1;i<__tk.length;i++){back=Math.max(back,__tk[i-1][1]-__tk[i][1]);}for(let i=1;i<l.length;i++)if(l[i][1]>l[i-1][1]){stall=Math.max(stall,l[i][0]-lt);lt=l[i][0]}return{rate:+((z[1]-a[1])/((z[0]-a[0])/1000)).toFixed(3),back:+back.toFixed(3),stall:Math.round(stall),neg:__tk.some(x=>/-/.test(x[2])),loud:__x.loud,nodes:__x.nodes.length,made:__fk.made,msg:document.querySelector('#say,.say,[role=status]:not(#cover)')?.textContent||''}});
+await p.evaluate(()=>{if(__t.playing)document.querySelector('#play').click()});await p.waitForTimeout(250);
+ok(name,r.rate>lo&&r.rate<hi&&r.back<.02&&r.stall<900&&!r.neg&&r.loud===!!want&&(!want||r.nodes>0)&&(made==null||r.made-m0===made),JSON.stringify({...r,wait}));};
+await run('normal play',{made:1});await run('from the very start',{from:0,made:0});
+await run('stuck clock, fixed by waking it',{before:()=>{__fk.mode='stuck';__fk.freeze()},made:0});
+await run('stuck clock, needs a new sound engine',{before:()=>{__fk.mode='dead';__fk.freeze()},made:1});
+await run('sound held by the phone, never answers',{before:()=>{__fk.mode='dead';__fk.hang()},made:1});
+await run('stops in the middle of playing',{during:()=>{__fk.mode='dead';__fk.freeze()},made:1,lo:.85});
+await run('runs twice as fast (Bluetooth bug)',{during:()=>{__fk.mode='dead';__fk.fast()},made:1,hi:1.35});
+await run('no sound possible at all: picture plays anyway',{before:()=>{__fk.mode='all';__fk.freeze()},want:0});
+await run('sound comes back on the next tap',{before:()=>{__fk.mode=''},made:1});
+await p.evaluate(()=>{Object.defineProperty(document,'hidden',{value:true,configurable:true});document.dispatchEvent(new Event('visibilitychange'))});await p.waitForTimeout(500);await p.evaluate(()=>{Object.defineProperty(document,'hidden',{value:false,configurable:true});document.dispatchEvent(new Event('visibilitychange'))});
+await run('after leaving the app and coming back',{made:0});ok('no page errors',!p.errs.length,p.errs.join());await done(bad);
