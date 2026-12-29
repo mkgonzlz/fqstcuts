@@ -1,5 +1,5 @@
 // host.js: what the app gets from the device it runs on. Installed on a phone or iPad, in the Windows program, or in a plain browser window.
-export const VERSION = '1.0.1', desk = window.fqst || null, phoneLike = /iPhone|iPad|Android/.test(navigator.userAgent) || (/Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+export const VERSION = '1.0.2', desk = window.fqst || null, phoneLike = /iPhone|iPad|Android/.test(navigator.userAgent) || (/Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
 export const installed = !!desk || navigator.standalone === true || matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: window-controls-overlay)').matches;
 export const ask = desk && desk.ask ? desk.ask : null;
 const TYPES = { mp4: 'video/mp4', mov: 'video/quicktime', gif: 'image/gif', jpg: 'image/jpeg', png: 'image/png', wav: 'audio/wav', m4a: 'audio/mp4' };
